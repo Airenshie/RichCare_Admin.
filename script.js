@@ -4,36 +4,6 @@ const APPOINTMENT_KEY = "richcareAppointments";
 const ADMIN_USER = "admin";
 const ADMIN_PASS = "richcare1214";
 
-document.addEventListener("DOMContentLoaded", function() {
-
-    const loginForm = document.getElementById("loginForm");
-    const loginPage = document.getElementById("loginPage");
-    const dashboardPage = document.getElementById("dashboardPage");
-    const loginError = document.getElementById("loginError");
-
-    if (!loginForm || !loginPage || !dashboardPage) {
-        alert("Admin HTML error: Please check your login and dashboard IDs.");
-        return;
-    }
-
-    loginForm.addEventListener("submit", function(e) {
-        e.preventDefault();
-
-        const username = document.getElementById("username").value.trim();
-        const password = document.getElementById("password").value;
-
-        if (username === ADMIN_USER && password === ADMIN_PASS) {
-            loginPage.style.display = "none";
-            dashboardPage.style.display = "flex";
-            loginError.textContent = "";
-            loadDashboard();
-        } else {
-            loginError.textContent = "Incorrect username or password.";
-        }
-    });
-
-});
-
 function getData(key) {
     try {
         return JSON.parse(localStorage.getItem(key)) || [];
@@ -52,6 +22,42 @@ function safe(value) {
     })[char]);
 }
 
+document.addEventListener("DOMContentLoaded", function() {
+    const loginForm = document.getElementById("loginForm");
+    const loginPage = document.getElementById("loginPage");
+    const dashboardPage = document.getElementById("dashboardPage");
+    const loginError = document.getElementById("loginError");
+
+    if (!loginForm || !loginPage || !dashboardPage) {
+        alert("Please check your Admin HTML IDs.");
+        return;
+    }
+
+    loginForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value;
+
+        if (username === ADMIN_USER && password === ADMIN_PASS) {
+            loginPage.style.display = "none";
+            dashboardPage.style.display = "flex";
+            loginError.textContent = "";
+            loadDashboard();
+        } else {
+            loginError.textContent = "Incorrect username or password.";
+        }
+    });
+
+    window.addEventListener("storage", function(event) {
+        if (event.key === QUEUE_KEY || event.key === APPOINTMENT_KEY) {
+            if (dashboardPage.style.display !== "none") {
+                loadDashboard();
+            }
+        }
+    });
+});
+
 function loadDashboard() {
     const patients = getData(QUEUE_KEY);
     const appointments = getData(APPOINTMENT_KEY);
@@ -60,7 +66,7 @@ function loadDashboard() {
     document.getElementById("totalAppointments").textContent = appointments.length;
 
     document.getElementById("waitingPatients").textContent =
-        patients.filter(p => p.status === "Waiting").length;
+        patients.filter(p => (p.status || "Waiting") === "Waiting").length;
 
     loadPatients(patients);
     loadAppointments(appointments);
@@ -68,7 +74,6 @@ function loadDashboard() {
 
 function loadPatients(patients) {
     const table = document.getElementById("patientTable");
-
     if (!table) return;
 
     if (patients.length === 0) {
@@ -78,7 +83,7 @@ function loadPatients(patients) {
 
     table.innerHTML = patients.map((p, index) => `
         <tr>
-            <td>${safe(p.queueNumber)}</td>
+            <td>${safe(p.queueNumber || p.number)}</td>
             <td>${safe(p.name)}</td>
             <td>${safe(p.schoolId)}</td>
             <td>${safe(p.contact)}</td>
@@ -86,7 +91,7 @@ function loadPatients(patients) {
             <td>
                 <select onchange="updatePatient(${index}, this.value)">
                     ${["Waiting", "Serving", "Completed", "Cancelled"].map(status => `
-                        <option value="${status}" ${p.status === status ? "selected" : ""}>
+                        <option value="${status}" ${(p.status || "Waiting") === status ? "selected" : ""}>
                             ${status}
                         </option>
                     `).join("")}
@@ -107,7 +112,6 @@ function updatePatient(index, status) {
 
 function loadAppointments(appointments) {
     const table = document.getElementById("appointmentTable");
-
     if (!table) return;
 
     if (appointments.length === 0) {
@@ -125,7 +129,7 @@ function loadAppointments(appointments) {
             <td>
                 <select onchange="updateAppointment(${index}, this.value)">
                     ${["Pending", "Approved", "Completed", "Cancelled"].map(status => `
-                        <option value="${status}" ${a.status === status ? "selected" : ""}>
+                        <option value="${status}" ${(a.status || "Pending") === status ? "selected" : ""}>
                             ${status}
                         </option>
                     `).join("")}
