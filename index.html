@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RichCare | Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="login-container" id="loginPage">
+    <form class="login-box" id="loginForm">
+        <div class="login-logo">✚</div>
+        <h2>RichCare Admin</h2>
+        <p>Richwell Colleges Incorporated</p>
+
+        <label>Username</label>
+        <input type="text" id="username" placeholder="Enter username" required>
+
+        <label>Password</label>
+        <input type="password" id="password" placeholder="Enter password" required>
+
+        <button type="submit">Login</button>
+        <p id="loginError" class="error"></p>
+
+        <a href="index.html">← Back to Website</a>
+    </form>
+</div>
+
+<div class="dashboard" id="dashboardPage" style="display:none;">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <span>✚</span>
+            <h2>RichCare</h2>
+        </div>
+
+        <p class="admin-label">ADMIN PANEL</p>
+
+        <a href="#overview">▦ Dashboard</a>
+        <a href="#patients">♙ Patients</a>
+        <a href="#appointments">▣ Appointments</a>
+
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Admin Dashboard</h1>
+                <p>Richwell Colleges School Clinic</p>
+            </div>
+            <span class="admin-tag">Administrator</span>
+        </header>
+
+        <!-- OVERVIEW -->
+        <section id="overview">
+            <h2>Overview</h2>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <p>Total Patients</p>
+                    <h2 id="totalPatients">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>Appointments</p>
+                    <h2 id="totalAppointments">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>Waiting Patients</p>
+                    <h2 id="waitingPatients">0</h2>
+                </div>
+            </div>
+        </section>
+
+        <section class="table-section" id="patients">
+            <div class="section-title">
+                <div>
+                    <h2>Patient Records</h2>
+                    <p>Registered students and their queue information</p>
+                </div>
+                <button onclick="loadDashboard()">Refresh</button>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Queue No.</th>
+                            <th>Patient Name</th>
+                            <th>Student ID</th>
+                            <th>Contact</th>
+                            <th>Service</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="patientTable">
+                        <tr>
+                            <td colspan="6">No patient records found.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="table-section" id="appointments">
+            <div class="section-title">
+                <div>
+                    <h2>Appointment Records</h2>
+                    <p>Teacher and staff appointment requests</p>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Staff ID</th>
+                            <th>Contact</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="appointmentTable">
+                        <tr>
+                            <td colspan="6">No appointment records found.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer class="dashboard-footer">
+            © 2026 RichCare | Richwell Colleges Incorporated
+        </footer>
+
+    </main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
