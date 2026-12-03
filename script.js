@@ -14,11 +14,8 @@ function getData(key) {
 
 function safe(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
+        "&": "&amp;", "<": "&lt;", ">": "&gt;",
+        '"': "&quot;", "'": "&#39;"
     })[char]);
 }
 
@@ -28,13 +25,8 @@ document.addEventListener("DOMContentLoaded", function() {
     const dashboardPage = document.getElementById("dashboardPage");
     const loginError = document.getElementById("loginError");
 
-    if (!loginForm || !loginPage || !dashboardPage) {
-        alert("Please check your Admin HTML IDs.");
-        return;
-    }
-
-    loginForm.addEventListener("submit", function(event) {
-        event.preventDefault();
+    loginForm.addEventListener("submit", function(e) {
+        e.preventDefault();
 
         const username = document.getElementById("username").value.trim();
         const password = document.getElementById("password").value;
@@ -49,8 +41,8 @@ document.addEventListener("DOMContentLoaded", function() {
         }
     });
 
-    window.addEventListener("storage", function(event) {
-        if (event.key === QUEUE_KEY || event.key === APPOINTMENT_KEY) {
+    window.addEventListener("storage", function(e) {
+        if (e.key === QUEUE_KEY || e.key === APPOINTMENT_KEY) {
             if (dashboardPage.style.display !== "none") {
                 loadDashboard();
             }
@@ -74,9 +66,8 @@ function loadDashboard() {
 
 function loadPatients(patients) {
     const table = document.getElementById("patientTable");
-    if (!table) return;
 
-    if (patients.length === 0) {
+    if (!patients.length) {
         table.innerHTML = '<tr><td colspan="6">No patient records found.</td></tr>';
         return;
     }
@@ -91,9 +82,7 @@ function loadPatients(patients) {
             <td>
                 <select onchange="updatePatient(${index}, this.value)">
                     ${["Waiting", "Serving", "Completed", "Cancelled"].map(status => `
-                        <option value="${status}" ${(p.status || "Waiting") === status ? "selected" : ""}>
-                            ${status}
-                        </option>
+                        <option value="${status}" ${(p.status || "Waiting") === status ? "selected" : ""}>${status}</option>
                     `).join("")}
                 </select>
             </td>
@@ -112,9 +101,8 @@ function updatePatient(index, status) {
 
 function loadAppointments(appointments) {
     const table = document.getElementById("appointmentTable");
-    if (!table) return;
 
-    if (appointments.length === 0) {
+    if (!appointments.length) {
         table.innerHTML = '<tr><td colspan="6">No appointment records found.</td></tr>';
         return;
     }
@@ -129,9 +117,7 @@ function loadAppointments(appointments) {
             <td>
                 <select onchange="updateAppointment(${index}, this.value)">
                     ${["Pending", "Approved", "Completed", "Cancelled"].map(status => `
-                        <option value="${status}" ${(a.status || "Pending") === status ? "selected" : ""}>
-                            ${status}
-                        </option>
+                        <option value="${status}" ${(a.status || "Pending") === status ? "selected" : ""}>${status}</option>
                     `).join("")}
                 </select>
             </td>
